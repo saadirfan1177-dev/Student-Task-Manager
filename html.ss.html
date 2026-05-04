@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .task-list-section {
+            grid-column: 1 / -1;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .filter-controls select, .filter-controls button {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .filter-controls button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        .filter-controls button:hover {
+            background: #219a52;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #2c3e50;
+            color: white;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 7px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .no-tasks {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+        }
+
+        .api-section {
+            background: #667eea;
+            color: white;
+        }
+
+        .api-section h2 {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.3);
+        }
+
+        .api-section .btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            margin-bottom: 20px;
+        }
+
+        .api-tasks {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .api-task-card {
+            background: rgba(255,255,255,0.15);
+            padding: 18px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .api-task-card h3 {
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .completed {
+            background: #27ae60;
+        }
+
+        .pending {
+            background: #f39c12;
+        }
+
+        .subject-tag {
+            background: #3498db;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        @media screen and (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .filter-controls {
+                flex-direction: column;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Student Task Manager</h1>
+            <p>Keep track of your assignments</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>Add New Task</h2>
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label>Task Name</label>
+                        <input type="text" id="taskName" placeholder="Enter task name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <select id="subject" required>
+                            <option value="">Choose Subject</option>
+                            <option value="Web Technologies">Web Technologies</option>
+                            <option value="Data Structures">Data Structures</option>
+                            <option value="Database Systems">Database Systems</option>
+                            <option value="Software Engineering">Software Engineering</option>
+                            <option value="Computer Networks">Computer Networks</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="dueDate" required>
+                    </div>
+                    <button type="submit" class="btn">Add Task</button>
+                </form>
+            </div>
+
+            <div class="card api-section">
+                <h2>Tasks from API</h2>
+                <button id="fetchApiBtn" class="btn">Load API Tasks</button>
+                <div id="apiTasksContainer" class="api-tasks">
+                    <p>Click button to load tasks</p>
+                </div>
+            </div>
+
+            <div class="card task-list-section">
+                <h2>My Tasks</h2>
+                <div class="filter-controls">
+                    <select id="filterSubject">
+                        <option value="">All Subjects</option>
+                        <option value="Web Technologies">Web Technologies</option>
+                        <option value="Data Structures">Data Structures</option>
+                        <option value="Database Systems">Database Systems</option>
+                        <option value="Software Engineering">Software Engineering</option>
+                        <option value="Computer Networks">Computer Networks</option>
+                    </select>
+                    <button id="sortByDateBtn">Sort by Due Date</button>
+                </div>
+                <table id="taskTable">
+                    <thead>
+                        <tr>
+                            <th>Task Name</th>
+                            <th>Subject</th>
+                            <th>Due Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taskTableBody">
+                        <tr>
+                            <td colspan="4" class="no-tasks">No tasks added yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p id="taskCount" style="margin-top: 12px; font-weight: 600; color: #666;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+
+        const taskForm = document.getElementById('taskForm');
+        const taskNameInput = document.getElementById('taskName');
+        const subjectInput = document.getElementById('subject');
+        const dueDateInput = document.getElementById('dueDate');
+        const taskTableBody = document.getElementById('taskTableBody');
+        const filterSubject = document.getElementById('filterSubject');
+        const sortByDateBtn = document.getElementById('sortByDateBtn');
+        const fetchApiBtn = document.getElementById('fetchApiBtn');
+        const apiTasksContainer = document.getElementById('apiTasksContainer');
+        const taskCount = document.getElementById('taskCount');
+
+        function displayTasks(taskArray) {
+            taskTableBody.innerHTML = '';
+            const list = taskArray || tasks;
+
+            if (list.length === 0) {
+                taskTableBody.innerHTML = '<tr><td colspan="4" class="no-tasks">No tasks found</td></tr>';
+                taskCount.textContent = '';
+                return;
+            }
+
+            list.forEach(function(task, index) {
+                const row = document.createElement('tr');
+                const date = new Date(task.dueDate).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                row.innerHTML = `
+                    <td><strong>${task.taskName}</strong></td>
+                    <td><span class="subject-tag">${task.subject}</span></td>
+                    <td>${date}</td>
+                    <td><button class="delete-btn" onclick="deleteTask(${index})">Delete</button></td>
+                `;
+                taskTableBody.appendChild(row);
+            });
+
+            taskCount.textContent = 'Total Tasks: ' + list.length;
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            applyFilter();
+        }
+
+        taskForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const newTask = {
+                taskName: taskNameInput.value.trim(),
+                subject: subjectInput.value,
+                dueDate: dueDateInput.value
+            };
+
+            if (!newTask.taskName || !newTask.subject || !newTask.dueDate) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            tasks.push(newTask);
+            taskForm.reset();
+            applyFilter();
+        });
+
+        function applyFilter() {
+            const selected = filterSubject.value;
+            if (selected === '') {
+                displayTasks(tasks);
+            } else {
+                const filtered = tasks.filter(function(task) {
+                    return task.subject === selected;
+                });
+                displayTasks(filtered);
+            }
+        }
+
+        filterSubject.addEventListener('change', applyFilter);
+
+        let sortAscending = true;
+
+        sortByDateBtn.addEventListener('click', function() {
+            const sorted = [...tasks];
+            sorted.sort(function(a, b) {
+                const dateA = new Date(a.dueDate);
+                const dateB = new Date(b.dueDate);
+                return sortAscending ? dateA - dateB : dateB - dateA;
+            });
+
+            sortAscending = !sortAscending;
+            sortByDateBtn.textContent = sortAscending ? 'Sort by Due Date' : 'Sort (Newest First)';
+
+            const selected = filterSubject.value;
+            if (selected === '') {
+                displayTasks(sorted);
+            } else {
+                const filteredSorted = sorted.filter(function(task) {
+                    return task.subject === selected;
+                });
+                displayTasks(filteredSorted);
+            }
+        });
+
+        fetchApiBtn.addEventListener('click', function() {
+            apiTasksContainer.innerHTML = '<p>Loading...</p>';
+
+            fetch('https://jsonplaceholder.typicode.com/todos?_limit=6')
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    apiTasksContainer.innerHTML = '';
+                    data.forEach(function(task) {
+                        const card = document.createElement('div');
+                        card.className = 'api-task-card';
+                        card.innerHTML = `
+                            <h3>${task.title}</h3>
+                            <p>ID: ${task.id}</p>
+                            <span class="status-badge ${task.completed ? 'completed' : 'pending'}">
+                                ${task.completed ? 'Completed' : 'Pending'}
+                            </span>
+                        `;
+                        apiTasksContainer.appendChild(card);
+                    });
+                })
+                .catch(function() {
+                    const mockData = [
+                        { id: 1, title: "Complete HTML Assignment", completed: true },
+                        { id: 2, title: "Study CSS Flexbox", completed: false },
+                        { id: 3, title: "Practice JavaScript", completed: false },
+                        { id: 4, title: "Build Responsive Design", completed: true },
+                        { id: 5, title: "API Integration Project", completed: false },
+                        { id: 6, title: "Prepare Lab Report", completed: false }
+                    ];
+
+                    apiTasksContainer.innerHTML = '';
+                    mockData.forEach(function(task) {
+                        const card = document.createElement('div');
+                        card.className = 'api-task-card';
+                        card.innerHTML = `
+                            <h3>${task.title}</h3>
+                            <p>ID: ${task.id}</p>
+                            <span class="status-badge ${task.completed ? 'completed' : 'pending'}">
+                                ${task.completed ? 'Completed' : 'Pending'}
+                            </span>
+                        `;
+                        apiTasksContainer.appendChild(card);
+                    });
+                });
+        });
+
+        displayTasks(tasks);
+    </script>
+</body>
+</html>
